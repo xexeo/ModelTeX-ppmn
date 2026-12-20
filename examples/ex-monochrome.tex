@@ -1,0 +1,16 @@
+\documentclass[border=8pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ppmn}
+\begin{document}
+\begin{ppmndiagram}[monochrome]
+  \PPMNEntity[at={(0,0)}]{raw}{Raw Sales}
+  \PPMNActivityOccurrence[at={(4.4,0)}]{norm}{Normalize}
+  \PPMNEntity[at={(8.8,0)}]{rep}{Monthly Report}
+  \PPMNParty[at={(4.4,-2.4)}]{team}{Reporting Team}
+  \PPMNInput{norm}{raw}
+  \PPMNOutput{norm}{rep}
+  \PPMNPerformer{norm}{team}
+  \PPMNDerivedFrom[route=curved,bend=24]{rep}{raw}
+\end{ppmndiagram}
+\end{document}

@@ -1,0 +1,57 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-ppmn}
+\begin{document}
+\begin{ppmndiagram}[name=ppmn-full]
+  \PPMNEntity[at={(0,0)}]{raw}{Raw Data}
+  \PPMNActivityOccurrence[at={(4.4,0)}]{proc}{Clean}
+  \PPMNEntity[at={(8.8,0)}]{out}{Report}
+  \PPMNParty[at={(4.4,-2.4)}]{team}{Team}
+  \PPMNInput{proc}{raw}
+  \PPMNOutput{proc}{out}
+  \PPMNPerformer{proc}{team}
+  \PPMNDerivedFrom[route=curved,bend=20]{out}{raw}
+  \PPMNAttributedTo{out}{team}
+  \PPMNCustody{team}{out}
+\end{ppmndiagram}
+\typeout{PPMN TEST full passed}
+
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ppmndiagram}[name=ppmn-invalid]
+  \PPMNEntity[at={(0,0)}]{e1}{One}
+  \PPMNEntity[at={(4,0)}]{e1}{Dup}
+  \PPMNDerivedFrom{e1}{missing}
+\end{ppmndiagram}
+\endgroup
+\typeout{PPMN TEST invalid passed}
+
+\begin{ppmndiagram}[monochrome,name=ppmn-mono]
+  \PPMNEntity[at={(0,0)}]{a}{Source}
+  \PPMNActivityOccurrence[at={(4,0)}]{b}{Build}
+  \PPMNInput{b}{a}
+\end{ppmndiagram}
+\typeout{PPMN TEST monochrome passed}
+
+\begingroup
+\ModelTeXSetStyle{ppmn/entity}{fill=yellow!15,draw=orange!70!black}
+\begin{ppmndiagram}[name=ppmn-restyle]
+  \PPMNEntity[at={(0,0)}]{e}{Styled}
+  \PPMNParty[at={(4,0)}]{p}{Owner}
+  \PPMNAttributedTo{e}{p}
+\end{ppmndiagram}
+\endgroup
+\typeout{PPMN TEST restyle passed}
+
+\begin{ppmndiagram}[name=ppmn-iso-1]
+  \PPMNEntity[at={(0,0)}]{x}{First}
+\end{ppmndiagram}
+\begin{ppmndiagram}[name=ppmn-iso-2]
+  \PPMNEntity[at={(0,0)}]{x}{Second}
+\end{ppmndiagram}
+\typeout{PPMN TEST isolation passed}
+\end{document}

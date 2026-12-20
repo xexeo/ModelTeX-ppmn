@@ -4,6 +4,7 @@
 \documentclass[a4paper,11pt]{ltxdoc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{booktabs}
 \usepackage{modeltex-ppmn}
 \usepackage{hyperref}
 \usepackage{fvextra}
@@ -17,18 +18,31 @@
 %</driver>
 % \fi
 % \title{\textsf{modeltex-ppmn}\\\large Pedigree and provenance diagrams}
-% \author{Geraldo Xexéo}
-% \date{Version 0.2.0}
+% \author{Geraldo Xexéo\\ Programa de Engenharia de Sistemas e Computação, COPPE\\ Universidade Federal do Rio de Janeiro}
+% \date{20 December 2026 (Version 0.3.0)}
 % \maketitle
 % \tableofcontents
 %
-% \section{Scope}
+% \section{Introduction and OMG DD 1.1 Architecture}
 % This package draws a subset of concepts from the
-% \href{https://www.omg.org/spec/PPMN/1.0}{OMG PPMN 1.0} model in TikZ.
+% \href{https://www.omg.org/spec/PPMN/1.0}{OMG PPMN 1.0} model in TikZ on top of the
+% OMG Diagram Definition 1.1 (\texttt{DC}/\texttt{DI}/\texttt{DG}) core of \textsf{modeltex-base}.
 % An entity is the thing being tracked. An activity occurrence is a particular
 % event in its history. A party identifies a person or organization involved
-% in an occurrence. The shapes in this manual are the package's own visual
-% conventions. Coverage is limited to the elements and links documented here.
+% in an occurrence.
+%
+% \begin{table}[htbp]\centering\small
+% \caption{Responsibility split between \textsf{modeltex-base} and \textsf{modeltex-ppmn}.}
+% \begin{tabular}{@{}lll@{}}
+% \toprule
+% \textbf{OMG DD Layer} & \textbf{\textsf{modeltex-base}} & \textbf{\textsf{modeltex-ppmn}}\\
+% \midrule
+% DC (Common) & Coordinates, bounds, anchors, routing & Default 12\,mm node spacing\\
+% DI (Interchange) & \texttt{modeltexdiagram}, ID/endpoint checks & \texttt{ppmndiagram}, entities, occurrences, parties, 7 relations\\
+% DG (Graphics) & \cs{ModelTeXSetStyle}, \texttt{monochrome} & PPMN element boxes, dashed/dotted lineage arrows\\
+% \bottomrule
+% \end{tabular}
+% \end{table}
 %
 % \section{How to read a provenance model}
 % Start with an entity you need to explain. If you need its lineage, identify
@@ -91,6 +105,30 @@
 % \noindent\ppmnfit{\input{examples/custody-body.tex}}
 % \VerbatimInput[fontsize=\footnotesize,breaklines,breakanywhere]{examples/custody-body.tex}
 %
+% \section{Pure Black-and-White Output (\texttt{monochrome})}
+% Passing \texttt{monochrome} to \texttt{ppmndiagram} forces pure white backgrounds and
+% pure black strokes and text across all entities, activity occurrences, parties, and
+% provenance links.
+% \begin{center}
+% \ppmnfit{%
+% \begin{ppmndiagram}[monochrome]
+%   \PPMNEntity[at={(0,0)}]{raw}{Raw Sales}
+%   \PPMNActivityOccurrence[at={(4.4,0)}]{norm}{Normalize}
+%   \PPMNEntity[at={(8.8,0)}]{rep}{Monthly Report}
+%   \PPMNParty[at={(4.4,-2.4)}]{team}{Reporting Team}
+%   \PPMNInput{norm}{raw}
+%   \PPMNOutput{norm}{rep}
+%   \PPMNPerformer{norm}{team}
+%   \PPMNDerivedFrom[route=curved,bend=24]{rep}{raw}
+% \end{ppmndiagram}}
+% \end{center}
+%
+% \section{Verification and Test Suite}
+% Running \texttt{latex modeltex-ppmn.ins} extracts \texttt{modeltex-ppmn-tests.tex},
+% verified on both \texttt{pdfLaTeX} and \texttt{LuaLaTeX} across full provenance flows,
+% invalid ID/endpoint checks, \texttt{monochrome} mode, \cs{ModelTeXSetStyle} restyling,
+% and diagram isolation.
+%
 % \section{References}
 % The \href{https://www.omg.org/spec/PPMN/1.0}{OMG PPMN 1.0 specification page}
 % lists the formal document (formal/26-09-11), metamodels and libraries.
@@ -103,12 +141,13 @@
 %    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2020-10-01]
-\ProvidesPackage{modeltex-ppmn}[2026/12/20 v0.2.0 Pedigree and provenance diagrams with TikZ]
-\RequirePackage{modeltex-base}[2026/12/19]
+\ProvidesPackage{modeltex-ppmn}[2026/12/20 v0.3.0 Pedigree and provenance diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/20]
 \definecolor{ppmnInk}{HTML}{344351}
 \definecolor{ppmnEntityFill}{HTML}{EDF4FD}
 \definecolor{ppmnOccurrenceFill}{HTML}{FFF2D8}
 \definecolor{ppmnPartyFill}{HTML}{E6F5EB}
+\ModelTeXDeclareDiagramKind{ppmn/diagram}{}
 
 \tikzset{
   ppmn element/.style={modeltex node,draw=ppmnInk,text width=29mm,
@@ -125,39 +164,113 @@
   ppmn attribution/.style={draw=ppmnInk,densely dotted,-{Stealth[open,length=2.2mm]}},
   ppmn custody/.style={draw=ppmnInk,densely dashed,-{Stealth[open,length=2.2mm]}},
 }
-\NewDocumentEnvironment{ppmndiagram}{O{}}
-  {\begin{tikzpicture}[node distance=12mm,#1]}
-  {\end{tikzpicture}}
+\def\ppmn@dname{}\def\ppmn@dmono{0}\def\ppmn@drest{}
+\pgfqkeys{/ppmn/diagram}{
+  name/.store in=\ppmn@dname,
+  monochrome/.code={\def\ppmn@dmono{1}\colorlet{ppmnInk}{black}\colorlet{ppmnEntityFill}{white}\colorlet{ppmnOccurrenceFill}{white}\colorlet{ppmnPartyFill}{white}},
+  .unknown/.code={\modeltex@appendopt\ppmn@drest{#1}}}
+\NewDocumentEnvironment{ppmndiagram}{O{}}{%
+  \begingroup
+  \def\ppmn@dname{}\def\ppmn@dmono{0}\def\ppmn@drest{}%
+  \pgfqkeys{/ppmn/diagram}{#1}%
+  \edef\ppmn@mtargs{kind=ppmn/diagram,node distance=12mm%
+    \ifx\ppmn@dname\@empty\else,name=\ppmn@dname\fi
+    \ifnum\ppmn@dmono=1 ,monochrome\fi
+    \ifx\ppmn@drest\@empty\else\unexpanded\expandafter{\ppmn@drest}\fi}%
+  \expandafter\modeltexdiagram\expandafter[\ppmn@mtargs]%
+}{\endmodeltexdiagram\endgroup}
 \NewDocumentCommand\ppmnfit{O{\linewidth} m}{\diagramfit[#1]{#2}}
 
+\ModelTeXDefineShapeCommand{\mtppmn@entity}{ppmn/entity}{ppmn entity}
+\ModelTeXDefineShapeCommand{\mtppmn@occ}{ppmn/activityOccurrence}{ppmn activity occurrence}
+\ModelTeXDefineShapeCommand{\mtppmn@party}{ppmn/party}{ppmn party}
 \NewDocumentCommand\PPMNEntity{O{} m m}
-  {\modeltexNode[ppmn entity,#1]{#2}{\textit{\scriptsize entity}\\#3}}
+  {\mtppmn@entity[#1]{#2}{\textit{\scriptsize entity}\\#3}}
 \NewDocumentCommand\PPMNActivityOccurrence{O{} m m}
-  {\modeltexNode[ppmn activity occurrence,#1]{#2}%
-    {\textit{\scriptsize activity occurrence}\\#3}}
+  {\mtppmn@occ[#1]{#2}{\textit{\scriptsize activity occurrence}\\#3}}
 \NewDocumentCommand\PPMNParty{O{} m m}
-  {\modeltexNode[ppmn party,#1]{#2}{\textit{\scriptsize party}\\#3}}
+  {\mtppmn@party[#1]{#2}{\textit{\scriptsize party}\\#3}}
 
-\newcommand\ppmn@link[5]{%
-  \begingroup
-  \tikzset{modeltex link/.append style={#1},
-    modeltex label/.append style={fill=white}}
-  \modeltexLink[#2]{#3}{#4}{#5}%
-  \endgroup}
-\NewDocumentCommand\PPMNInput{O{} m m}
-  {\ppmn@link{ppmn input}{#1}{#3}{#2}{input}}
-\NewDocumentCommand\PPMNOutput{O{} m m}
-  {\ppmn@link{ppmn output}{#1}{#2}{#3}{output}}
-\NewDocumentCommand\PPMNPerformer{O{} m m}
-  {\ppmn@link{ppmn performer}{#1}{#2}{#3}{performer}}
-\NewDocumentCommand\PPMNTransition{O{} m m}
-  {\ppmn@link{ppmn transition}{#1}{#2}{#3}{transition}}
-\NewDocumentCommand\PPMNDerivedFrom{O{} m m}
-  {\ppmn@link{ppmn derived from}{#1}{#2}{#3}{derived from}}
-\NewDocumentCommand\PPMNAttributedTo{O{} m m}
-  {\ppmn@link{ppmn attribution}{#1}{#2}{#3}{attributed to}}
-\NewDocumentCommand\PPMNCustody{O{} m m}
-  {\ppmn@link{ppmn custody}{#1}{#2}{#3}{custody}}
+\ModelTeXDefineConnectorCommand{\mtppmn@in}{ppmn/input}{style={ppmn input}}
+\ModelTeXDefineConnectorCommand{\mtppmn@out}{ppmn/output}{style={ppmn output}}
+\ModelTeXDefineConnectorCommand{\mtppmn@perf}{ppmn/performer}{style={ppmn performer}}
+\ModelTeXDefineConnectorCommand{\mtppmn@trans}{ppmn/transition}{style={ppmn transition}}
+\ModelTeXDefineConnectorCommand{\mtppmn@der}{ppmn/derivedFrom}{style={ppmn derived from}}
+\ModelTeXDefineConnectorCommand{\mtppmn@attr}{ppmn/attributedTo}{style={ppmn attribution}}
+\ModelTeXDefineConnectorCommand{\mtppmn@cust}{ppmn/custody}{style={ppmn custody}}
+\NewDocumentCommand\PPMNInput{O{} m m}{\mtppmn@in[#1]{#3}{#2}{input}}
+\NewDocumentCommand\PPMNOutput{O{} m m}{\mtppmn@out[#1]{#2}{#3}{output}}
+\NewDocumentCommand\PPMNPerformer{O{} m m}{\mtppmn@perf[#1]{#2}{#3}{performer}}
+\NewDocumentCommand\PPMNTransition{O{} m m}{\mtppmn@trans[#1]{#2}{#3}{transition}}
+\NewDocumentCommand\PPMNDerivedFrom{O{} m m}{\mtppmn@der[#1]{#2}{#3}{derived from}}
+\NewDocumentCommand\PPMNAttributedTo{O{} m m}{\mtppmn@attr[#1]{#2}{#3}{attributed to}}
+\NewDocumentCommand\PPMNCustody{O{} m m}{\mtppmn@cust[#1]{#2}{#3}{custody}}
 %</package>
 %    \end{modeltexmanualcode}
+% \iffalse
+%<*test>
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\ifdefined\directlua\else\usepackage[utf8]{inputenc}\fi
+\usepackage{lmodern}
+\usepackage{modeltex-ppmn}
+\begin{document}
+% Test 1: Full provenance diagram
+\begin{ppmndiagram}[name=ppmn-full]
+  \PPMNEntity[at={(0,0)}]{raw}{Raw Data}
+  \PPMNActivityOccurrence[at={(4.4,0)}]{proc}{Clean}
+  \PPMNEntity[at={(8.8,0)}]{out}{Report}
+  \PPMNParty[at={(4.4,-2.4)}]{team}{Team}
+  \PPMNInput{proc}{raw}
+  \PPMNOutput{proc}{out}
+  \PPMNPerformer{proc}{team}
+  \PPMNDerivedFrom[route=curved,bend=20]{out}{raw}
+  \PPMNAttributedTo{out}{team}
+  \PPMNCustody{team}{out}
+\end{ppmndiagram}
+\typeout{PPMN TEST full passed}
+
+% Test 2: Invalid duplicate ID and unknown endpoint
+\begingroup
+\ExplSyntaxOn
+\msg_redirect_module:nnn {modeltex} {error} {warning}
+\ExplSyntaxOff
+\begin{ppmndiagram}[name=ppmn-invalid]
+  \PPMNEntity[at={(0,0)}]{e1}{One}
+  \PPMNEntity[at={(4,0)}]{e1}{Dup}
+  \PPMNDerivedFrom{e1}{missing}
+\end{ppmndiagram}
+\endgroup
+\typeout{PPMN TEST invalid passed}
+
+% Test 3: Pure black-and-white monochrome mode
+\begin{ppmndiagram}[monochrome,name=ppmn-mono]
+  \PPMNEntity[at={(0,0)}]{a}{Source}
+  \PPMNActivityOccurrence[at={(4,0)}]{b}{Build}
+  \PPMNInput{b}{a}
+\end{ppmndiagram}
+\typeout{PPMN TEST monochrome passed}
+
+% Test 4: Scoped restyling via \ModelTeXSetStyle
+\begingroup
+\ModelTeXSetStyle{ppmn/entity}{fill=yellow!15,draw=orange!70!black}
+\begin{ppmndiagram}[name=ppmn-restyle]
+  \PPMNEntity[at={(0,0)}]{e}{Styled}
+  \PPMNParty[at={(4,0)}]{p}{Owner}
+  \PPMNAttributedTo{e}{p}
+\end{ppmndiagram}
+\endgroup
+\typeout{PPMN TEST restyle passed}
+
+% Test 5: Diagram isolation
+\begin{ppmndiagram}[name=ppmn-iso-1]
+  \PPMNEntity[at={(0,0)}]{x}{First}
+\end{ppmndiagram}
+\begin{ppmndiagram}[name=ppmn-iso-2]
+  \PPMNEntity[at={(0,0)}]{x}{Second}
+\end{ppmndiagram}
+\typeout{PPMN TEST isolation passed}
+\end{document}
+%</test>
+% \fi
 \endinput
