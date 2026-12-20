@@ -1,19 +1,47 @@
 # ModelTeX-ppmn
 
-Pacote planejado da família [ModelTeX](https://github.com/xexeo/ModelTeX) para diagramas em LaTeX/TikZ.
+Pacote LaTeX/TikZ para diagramas de proveniência e linhagem da família [ModelTeX](https://github.com/xexeo/ModelTeX). A versão 0.1.0 representa conceitos selecionados do [PPMN 1.0 da OMG](https://www.omg.org/spec/PPMN/1.0) com os símbolos identificados no manual.
 
-**Estado:** repositório de preparação.
-**Norma de referência:** [PPMN 1.0](https://www.omg.org/spec/PPMN/1.0).
-**Tarefa:** [MT-004 no TODO do ModelTeX](https://github.com/xexeo/ModelTeX/blob/main/TODO.md).
+[Manual em PDF](docs/manual.pdf) · [Exemplos em PDF](docs/demo.pdf) · [Código dos exemplos](examples/demo.tex)
 
-## Primeiro incremento
+## Cobertura
 
-Proveniência e linhagem de dados e artefatos, com atores, atividades e dependências selecionadas da norma.
+| Conceito | Comando |
+| --- | --- |
+| Entidade rastreada | PPMNEntity |
+| Ocorrência de atividade | PPMNActivityOccurrence |
+| Parte envolvida | PPMNParty |
+| Entrada e saída de uma ocorrência | PPMNInput, PPMNOutput |
+| Parte que desempenha a atividade | PPMNPerformer |
+| Transição entre ocorrências | PPMNTransition |
+| Derivação explícita entre entidades | PPMNDerivedFrom |
 
-Exemplo de aceitação: Um artefato derivado de duas fontes, com etapas, agentes e origem rastreável.
+A entrada liga a entidade à ocorrência na direção em que os dados fluem. A derivação aponta da entidade derivada para sua fonte. O pacote adota uma notação gráfica própria nesta versão. A verificação dos símbolos gráficos oficiais, a expansão da cadeia de custódia e o intercâmbio de modelos ficam para versões posteriores.
 
-A primeira entrega terá escopo documentado, estilos TikZ e comandos de alto nível quando aplicáveis, fonte DocStrip, exemplo compilável em pdfLaTeX e LuaLaTeX e documentação do build. O README registrará a cobertura da especificação, a versão da dependência compartilhada e a licença usada na publicação.
+## Instalação e uso
 
-## Coordenação
+Coloque [modeltex-ppmn.sty](modeltex-ppmn.sty) e [modeltex-base.sty](https://github.com/xexeo/ModelTeX-base/blob/main/modeltex-base.sty) ao lado do documento ou na sua árvore TeX. A versão de ModelTeX-base usada na verificação foi a **0.4.1**.
 
-Claude é o desenvolvedor principal. Codex prepara as versões iniciais, ChatGPT coordena a identidade visual e Antigravity coordena as páginas e os textos. Consulte o [protocolo de cooperação do ModelTeX](https://github.com/xexeo/ModelTeX/blob/main/COOPERACAO.md) para assumir a tarefa, combinar escopo e pedir revisão.
+Carregue o pacote com \usepackage{modeltex-ppmn}. Este trecho declara uma fonte, uma ocorrência e sua saída.
+
+    \begin{ppmndiagram}
+      \PPMNEntity{sales}{Registro de vendas}
+      \PPMNActivityOccurrence[right=14mm of sales]{merge}{Consolidar}
+      \PPMNEntity[right=14mm of merge]{report}{Relatório}
+      \PPMNInput{merge.w}{sales.e}
+      \PPMNOutput{merge.e}{report.w}
+    \end{ppmndiagram}
+
+O [exemplo completo](examples/demo.tex) mostra duas fontes, duas etapas, a equipe responsável e uma vista da linhagem do relatório. O manual descreve a ordem dos argumentos, os estilos TikZ e as opções de roteamento.
+
+## Build
+
+Execute na raiz do repositório. A fonte editável é [modeltex-ppmn.dtx](modeltex-ppmn.dtx). O manual usa fvextra para permitir a quebra de linhas longas.
+
+    latex modeltex-ppmn.ins
+    pdflatex -jobname=demo-pdftex examples/demo.tex
+    lualatex -jobname=demo-luatex examples/demo.tex
+    lualatex modeltex-ppmn.dtx
+    lualatex modeltex-ppmn.dtx
+
+Licença [LPPL 1.3c ou posterior](LICENSE.md).

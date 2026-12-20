@@ -1,0 +1,124 @@
+% modeltex-ppmn.dtx. Copyright 2026 Geraldo Xexeo. LPPL 1.3c or later.
+% \iffalse
+%<*driver>
+\documentclass[a4paper,11pt]{ltxdoc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ppmn}
+\usepackage{hyperref}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{modeltexmanualcode}{Verbatim}
+  {fontsize=\small,breaklines,breakanywhere,numbers=left,xleftmargin=2em}
+\setlength{\emergencystretch}{2em}
+\DisableCrossrefs
+\begin{document}
+  \DocInput{modeltex-ppmn.dtx}
+\end{document}
+%</driver>
+% \fi
+% \title{\textsf{modeltex-ppmn}\\\large Pedigree and provenance diagrams}
+% \author{Geraldo Xexéo}
+% \date{Version 0.1.0}
+% \maketitle
+% \tableofcontents
+%
+% \section{Scope}
+% This package draws a subset of concepts from the
+% \href{https://www.omg.org/spec/PPMN/1.0}{OMG PPMN 1.0} model in TikZ.
+% An entity is the thing being tracked. An activity occurrence is a particular
+% event in its history. A party identifies a person or organization involved
+% in an occurrence. The shapes in this manual are the package's own visual
+% conventions. Coverage is limited to the elements and links documented here.
+%
+% \section{Nodes}
+% Inside \texttt{ppmndiagram}, use \cs{PPMNEntity}, \cs{PPMNActivityOccurrence}
+% and \cs{PPMNParty}. Each command takes optional TikZ placement and
+% appearance keys, a unique node identifier and text. The equivalent visual
+% styles are \texttt{ppmn entity}, \texttt{ppmn activity occurrence} and
+% \texttt{ppmn party}. The high-level commands add the type labels.
+%
+% \section{Links}
+% Links take optional routing and label keys followed by two node identifiers.
+% The endpoint order below is part of the package interface.
+% \begin{description}
+% \item[Input] \cs{PPMNInput} takes the occurrence and its input entity.
+% The arrow is drawn from the input to the occurrence to show data flow.
+% \item[Output] \cs{PPMNOutput} takes the occurrence and its output entity.
+% The arrow is drawn from the occurrence to the output.
+% \item[Performer] \cs{PPMNPerformer} takes the occurrence and the party that
+% carries it out. A dotted line connects them.
+% \item[Transition] \cs{PPMNTransition} takes the earlier occurrence followed by
+% the later one. It is separate from the input and output links.
+% \item[Derivation] \cs{PPMNDerivedFrom} takes the derived entity first and the
+% source entity second. A dashed arrow points back to the source.
+% \end{description}
+% Add a derivation explicitly when you want to record it. Drawing an input and
+% an output on an occurrence does not add derivation links to your diagram.
+% For anchor aliases and labels use the keys from \textsf{modeltex-base}.
+% Extra TikZ path options can be passed through the \texttt{style} key.
+%
+% \section{Example}
+% A reporting team normalizes sales and joins them to a store directory
+% to produce a report. The flow view records the two activities and their
+% inputs and outputs. The lineage view gives an explicit link from the
+% finished report to each source.
+% \par\medskip
+% \noindent\ppmnfit{\input{examples/report-body.tex}}
+% \VerbatimInput[fontsize=\footnotesize,breaklines,breakanywhere]{examples/report-body.tex}
+%
+% \section{Implementation}
+%    \begin{modeltexmanualcode}
+%<*package>
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{modeltex-ppmn}[2026/12/19 v0.1.0 Pedigree and provenance diagrams with TikZ]
+\RequirePackage{modeltex-base}[2026/12/19]
+\definecolor{ppmnInk}{HTML}{344351}
+\definecolor{ppmnEntityFill}{HTML}{EDF4FD}
+\definecolor{ppmnOccurrenceFill}{HTML}{FFF2D8}
+\definecolor{ppmnPartyFill}{HTML}{E6F5EB}
+
+\tikzset{
+  ppmn element/.style={modeltex node,draw=ppmnInk,text width=29mm,
+    minimum height=12mm,inner sep=3pt,align=center},
+  ppmn entity/.style={ppmn element,fill=ppmnEntityFill},
+  ppmn activity occurrence/.style={ppmn element,rounded corners=3pt,
+    fill=ppmnOccurrenceFill},
+  ppmn party/.style={ppmn element,rounded corners=6pt,fill=ppmnPartyFill},
+  ppmn input/.style={draw=ppmnInk},
+  ppmn output/.style={draw=ppmnInk},
+  ppmn performer/.style={draw=ppmnInk,densely dotted,-},
+  ppmn transition/.style={draw=ppmnInk,line width=.8pt},
+  ppmn derived from/.style={draw=ppmnInk,dashed,-{Stealth[open,length=2.2mm]}},
+}
+\NewDocumentEnvironment{ppmndiagram}{O{}}
+  {\begin{tikzpicture}[node distance=12mm,#1]}
+  {\end{tikzpicture}}
+\NewDocumentCommand\ppmnfit{O{\linewidth} m}{\diagramfit[#1]{#2}}
+
+\NewDocumentCommand\PPMNEntity{O{} m m}
+  {\modeltexNode[ppmn entity,#1]{#2}{\textit{\scriptsize entity}\\#3}}
+\NewDocumentCommand\PPMNActivityOccurrence{O{} m m}
+  {\modeltexNode[ppmn activity occurrence,#1]{#2}%
+    {\textit{\scriptsize activity occurrence}\\#3}}
+\NewDocumentCommand\PPMNParty{O{} m m}
+  {\modeltexNode[ppmn party,#1]{#2}{\textit{\scriptsize party}\\#3}}
+
+\newcommand\ppmn@link[5]{%
+  \begingroup
+  \tikzset{modeltex link/.append style={#1},
+    modeltex label/.append style={fill=white}}
+  \modeltexLink[#2]{#3}{#4}{#5}%
+  \endgroup}
+\NewDocumentCommand\PPMNInput{O{} m m}
+  {\ppmn@link{ppmn input}{#1}{#3}{#2}{input}}
+\NewDocumentCommand\PPMNOutput{O{} m m}
+  {\ppmn@link{ppmn output}{#1}{#2}{#3}{output}}
+\NewDocumentCommand\PPMNPerformer{O{} m m}
+  {\ppmn@link{ppmn performer}{#1}{#2}{#3}{performer}}
+\NewDocumentCommand\PPMNTransition{O{} m m}
+  {\ppmn@link{ppmn transition}{#1}{#2}{#3}{transition}}
+\NewDocumentCommand\PPMNDerivedFrom{O{} m m}
+  {\ppmn@link{ppmn derived from}{#1}{#2}{#3}{derived from}}
+%</package>
+%    \end{modeltexmanualcode}
+\endinput

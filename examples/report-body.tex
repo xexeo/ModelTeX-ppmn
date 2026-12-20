@@ -1,0 +1,16 @@
+\begin{ppmndiagram}
+  \PPMNActivityOccurrence{join}{Join datasets}
+  \PPMNActivityOccurrence[above=14mm of join]{normalize}{Normalize sales}
+  \PPMNEntity[left=15mm of normalize]{sales}{Sales register}
+  \PPMNEntity[left=15mm of join]{stores}{Store directory}
+  \PPMNEntity[right=15mm of normalize]{clean}{Normalized sales}
+  \PPMNEntity[right=15mm of join]{report}{Monthly report}
+  \PPMNParty[below=14mm of join]{team}{Reporting team}
+  \PPMNInput{normalize.w}{sales.e}
+  \PPMNOutput{normalize.e}{clean.w}
+  \PPMNTransition[label pos=e]{normalize.s}{join.n}
+  \PPMNInput{join.w}{stores.e}
+  \PPMNInput[label pos=e]{join.ne}{clean.sw}
+  \PPMNOutput{join.e}{report.w}
+  \PPMNPerformer[label pos=e]{join.s}{team.n}
+\end{ppmndiagram}

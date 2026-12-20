@@ -1,0 +1,18 @@
+\documentclass[a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{modeltex-ppmn}
+\begin{document}
+\section*{Production history}
+\noindent\ppmnfit{\input{examples/report-body.tex}}
+
+\section*{Lineage of the report}
+\noindent\ppmnfit{%
+  \begin{ppmndiagram}
+    \PPMNEntity{report}{Monthly report}
+    \PPMNEntity[below left=13mm and 5mm of report]{sales}{Sales register}
+    \PPMNEntity[below right=13mm and 5mm of report]{stores}{Store directory}
+    \PPMNDerivedFrom[label pos=w]{report.sw}{sales.n}
+    \PPMNDerivedFrom[label pos=e]{report.se}{stores.n}
+  \end{ppmndiagram}}
+\end{document}
