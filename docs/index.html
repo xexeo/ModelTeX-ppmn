@@ -9,26 +9,25 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body style="--accent:#276574">
-  <header class="site-header">
-    <div class="wrap nav">
-      <a class="nav-brand" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
-      <nav class="nav-links" aria-label="Navigation">
-        <a href="https://github.com/xexeo/ModelTeX-ppmn">GitHub</a>
-        <a href="pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
-      </nav>
-    </div>
-  </header>
   <main>
     <section class="hero">
       <div class="wrap">
+        <div class="hero-languages">
+          <span class="lang-switch" aria-label="Language">
+          <a href="./" aria-current="page"><span class="flag flag-us"></span>EN</a>
+          <a href="pt/"><span class="flag flag-br"></span>PT-BR</a>
+        </span>
+        </div>
         <img class="hero-logo" src="logo.svg" alt="ModelTeX-ppmn">
         <h1>Pedigree and provenance</h1>
         <p class="lead">Track entities, activities and participants from source data to a derived artifact.</p>
-        <p>ModelTeX-ppmn · 0.2.0 · LaTeX/TikZ</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="manual.pdf">PDF manual</a>
-          <a class="btn btn-secondary" href="https://github.com/xexeo/ModelTeX-ppmn/blob/main/modeltex-ppmn.sty">Package .sty</a>
+          <a class="btn btn-primary" href="https://github.com/xexeo/ModelTeX-ppmn">GitHub</a>
+          <a class="btn btn-secondary" href="manual.pdf">Manual</a>
+          <a class="btn btn-secondary" href="#quick-reference">Quick Reference</a>
+          <a class="btn btn-secondary" href="https://xexeo.github.io/ModelTeX/">ModelTeX</a>
         </div>
+        <p class="hero-version">ModelTeX-ppmn · 0.2.0 · LaTeX/TikZ</p>
       </div>
     </section>
     <section id="example" class="alt">
@@ -48,7 +47,28 @@
         <p><a href="https://www.omg.org/spec/PPMN/1.0">OMG specification</a></p>
       </div>
     </section>
+    <section class="alt" id="quick-reference">
+      <div class="wrap">
+        <h2 class="sec-title">Quick Reference</h2>
+        <p>Load the package in the preamble. The example below uses <code>\PPMNEntity</code>, <code>\PPMNActivityOccurrence</code>, <code>\PPMNInput</code>, <code>\PPMNOutput</code>.</p>
+        <pre><code>\usepackage{modeltex-ppmn}
+
+\begin{ppmndiagram}[monochrome]
+  \PPMNEntity[at={(0,0)}]{raw}{Raw Sales}
+  \PPMNActivityOccurrence[at={(4.4,0)}]{norm}{Normalize}
+  \PPMNEntity[at={(8.8,0)}]{rep}{Monthly Report}
+  \PPMNParty[at={(4.4,-2.4)}]{team}{Reporting Team}
+  \PPMNInput{norm}{raw}
+  \PPMNOutput{norm}{rep}
+  \PPMNPerformer{norm}{team}
+  \PPMNDerivedFrom[route=curved,bend=24]{rep}{raw}
+\end{ppmndiagram}</code></pre>
+        <p><a href="manual.pdf">Full command list in the manual</a> · <a href="https://github.com/xexeo/ModelTeX-ppmn/blob/main/modeltex-ppmn.sty">Package .sty</a></p>
+      </div>
+    </section>
   </main>
+  <script src="https://xexeo.github.io/assets/header.js" defer></script>
   <script src="https://xexeo.github.io/ModelTeX/assets/modeltex-chrome.js" defer></script>
+  <script src="https://xexeo.github.io/assets/footer.js" defer></script>
 </body>
 </html>
