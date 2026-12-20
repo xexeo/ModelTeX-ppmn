@@ -8,7 +8,7 @@
 %% Copyright (C) 2026 Geraldo Xexeo. LPPL 1.3c or later.
 %% Generated file. Edit modeltex-ppmn.dtx.
 \NeedsTeXFormat{LaTeX2e}[2020-10-01]
-\ProvidesPackage{modeltex-ppmn}[2026/12/19 v0.1.0 Pedigree and provenance diagrams with TikZ]
+\ProvidesPackage{modeltex-ppmn}[2026/12/20 v0.2.0 Pedigree and provenance diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/19]
 \definecolor{ppmnInk}{HTML}{344351}
 \definecolor{ppmnEntityFill}{HTML}{EDF4FD}
@@ -27,6 +27,8 @@
   ppmn performer/.style={draw=ppmnInk,densely dotted,-},
   ppmn transition/.style={draw=ppmnInk,line width=.8pt},
   ppmn derived from/.style={draw=ppmnInk,dashed,-{Stealth[open,length=2.2mm]}},
+  ppmn attribution/.style={draw=ppmnInk,densely dotted,-{Stealth[open,length=2.2mm]}},
+  ppmn custody/.style={draw=ppmnInk,densely dashed,-{Stealth[open,length=2.2mm]}},
 }
 \NewDocumentEnvironment{ppmndiagram}{O{}}
   {\begin{tikzpicture}[node distance=12mm,#1]}
@@ -57,6 +59,10 @@
   {\ppmn@link{ppmn transition}{#1}{#2}{#3}{transition}}
 \NewDocumentCommand\PPMNDerivedFrom{O{} m m}
   {\ppmn@link{ppmn derived from}{#1}{#2}{#3}{derived from}}
+\NewDocumentCommand\PPMNAttributedTo{O{} m m}
+  {\ppmn@link{ppmn attribution}{#1}{#2}{#3}{attributed to}}
+\NewDocumentCommand\PPMNCustody{O{} m m}
+  {\ppmn@link{ppmn custody}{#1}{#2}{#3}{custody}}
 \endinput
 %%
 %% End of file `modeltex-ppmn.sty'.

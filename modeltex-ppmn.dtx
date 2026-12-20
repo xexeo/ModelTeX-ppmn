@@ -18,7 +18,7 @@
 % \fi
 % \title{\textsf{modeltex-ppmn}\\\large Pedigree and provenance diagrams}
 % \author{Geraldo Xexéo}
-% \date{Version 0.1.0}
+% \date{Version 0.2.0}
 % \maketitle
 % \tableofcontents
 %
@@ -29,6 +29,18 @@
 % event in its history. A party identifies a person or organization involved
 % in an occurrence. The shapes in this manual are the package's own visual
 % conventions. Coverage is limited to the elements and links documented here.
+%
+% \section{How to read a provenance model}
+% Start with an entity you need to explain. If you need its lineage, identify
+% the source entities and trace the derivation links backward. To document
+% production, record each occurrence and identify its inputs, outputs
+% and participants. Give a new version its own node when the distinction
+% matters to your account of the history.
+%
+% To document responsibility, distinguish who performed an occurrence,
+% which party's action is credited with creating or transforming an entity,
+% and who holds the entity. The party recorded for one relationship need
+% not be the party recorded for the others.
 %
 % \section{Nodes}
 % Inside \texttt{ppmndiagram}, use \cs{PPMNEntity}, \cs{PPMNActivityOccurrence}
@@ -51,6 +63,11 @@
 % the later one. It is separate from the input and output links.
 % \item[Derivation] \cs{PPMNDerivedFrom} takes the derived entity first and the
 % source entity second. A dashed arrow points back to the source.
+% \item[Attribution] \cs{PPMNAttributedTo} takes an entity and a party.
+% Use it to credit the party whose action created or changed the entity.
+% \item[Custody] \cs{PPMNCustody} takes the custodian party and the entity
+% it holds. In this view, custody records who has immediate charge or
+% control. Record the time in the surrounding description when needed.
 % \end{description}
 % Add a derivation explicitly when you want to record it. Drawing an input and
 % an output on an occurrence does not add derivation links to your diagram.
@@ -66,11 +83,27 @@
 % \noindent\ppmnfit{\input{examples/report-body.tex}}
 % \VerbatimInput[fontsize=\footnotesize,breaklines,breakanywhere]{examples/report-body.tex}
 %
+% \section{Attribution and custody}
+% The reporting team is credited with creating the published report.
+% The records office holds it after publication. The party that holds a
+% report can change while the report's sources and attribution stay the same.
+% \par\medskip
+% \noindent\ppmnfit{\input{examples/custody-body.tex}}
+% \VerbatimInput[fontsize=\footnotesize,breaklines,breakanywhere]{examples/custody-body.tex}
+%
+% \section{References}
+% The \href{https://www.omg.org/spec/PPMN/1.0}{OMG PPMN 1.0 specification page}
+% lists the formal document (formal/26-09-11), metamodels and libraries.
+% The \href{https://issues.omg.org/issues/spec/PPMN/1.0b2/fixed}{OMG issue register}
+% records the decisions on custody (PPMN-43), attribution (PPMN-44) and
+% the terminology for derivation (PPMN-50). The examples in this manual
+% use the visual conventions of ModelTeX-ppmn.
+%
 % \section{Implementation}
 %    \begin{modeltexmanualcode}
 %<*package>
 \NeedsTeXFormat{LaTeX2e}[2020-10-01]
-\ProvidesPackage{modeltex-ppmn}[2026/12/19 v0.1.0 Pedigree and provenance diagrams with TikZ]
+\ProvidesPackage{modeltex-ppmn}[2026/12/20 v0.2.0 Pedigree and provenance diagrams with TikZ]
 \RequirePackage{modeltex-base}[2026/12/19]
 \definecolor{ppmnInk}{HTML}{344351}
 \definecolor{ppmnEntityFill}{HTML}{EDF4FD}
@@ -89,6 +122,8 @@
   ppmn performer/.style={draw=ppmnInk,densely dotted,-},
   ppmn transition/.style={draw=ppmnInk,line width=.8pt},
   ppmn derived from/.style={draw=ppmnInk,dashed,-{Stealth[open,length=2.2mm]}},
+  ppmn attribution/.style={draw=ppmnInk,densely dotted,-{Stealth[open,length=2.2mm]}},
+  ppmn custody/.style={draw=ppmnInk,densely dashed,-{Stealth[open,length=2.2mm]}},
 }
 \NewDocumentEnvironment{ppmndiagram}{O{}}
   {\begin{tikzpicture}[node distance=12mm,#1]}
@@ -119,6 +154,10 @@
   {\ppmn@link{ppmn transition}{#1}{#2}{#3}{transition}}
 \NewDocumentCommand\PPMNDerivedFrom{O{} m m}
   {\ppmn@link{ppmn derived from}{#1}{#2}{#3}{derived from}}
+\NewDocumentCommand\PPMNAttributedTo{O{} m m}
+  {\ppmn@link{ppmn attribution}{#1}{#2}{#3}{attributed to}}
+\NewDocumentCommand\PPMNCustody{O{} m m}
+  {\ppmn@link{ppmn custody}{#1}{#2}{#3}{custody}}
 %</package>
 %    \end{modeltexmanualcode}
 \endinput

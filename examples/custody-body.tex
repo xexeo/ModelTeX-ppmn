@@ -1,0 +1,7 @@
+\begin{ppmndiagram}
+  \PPMNEntity{report}{Published report}
+  \PPMNParty[left=18mm of report]{author}{Reporting team}
+  \PPMNParty[right=18mm of report]{custodian}{Records office}
+  \PPMNAttributedTo{report.w}{author.e}
+  \PPMNCustody{custodian.w}{report.e}
+\end{ppmndiagram}

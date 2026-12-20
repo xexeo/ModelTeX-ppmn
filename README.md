@@ -1,6 +1,6 @@
 # ModelTeX-ppmn
 
-Pacote LaTeX/TikZ para diagramas de proveniência e linhagem da família [ModelTeX](https://github.com/xexeo/ModelTeX). A versão 0.1.0 representa conceitos selecionados do [PPMN 1.0 da OMG](https://www.omg.org/spec/PPMN/1.0) com os símbolos identificados no manual.
+Pacote LaTeX/TikZ para diagramas de proveniência e linhagem da família [ModelTeX](https://github.com/xexeo/ModelTeX). A versão 0.2.0 representa conceitos selecionados do [PPMN 1.0 da OMG](https://www.omg.org/spec/PPMN/1.0) com os símbolos identificados no manual.
 
 [Manual em PDF](docs/manual.pdf) · [Exemplos em PDF](docs/demo.pdf) · [Código dos exemplos](examples/demo.tex)
 
@@ -15,6 +15,8 @@ Pacote LaTeX/TikZ para diagramas de proveniência e linhagem da família [ModelT
 | Parte que desempenha a atividade | PPMNPerformer |
 | Transição entre ocorrências | PPMNTransition |
 | Derivação explícita entre entidades | PPMNDerivedFrom |
+| Atribuição de uma entidade a uma parte | PPMNAttributedTo |
+| Parte que detém a entidade | PPMNCustody |
 
 A entrada liga a entidade à ocorrência na direção em que os dados fluem. A derivação aponta da entidade derivada para sua fonte. O pacote adota uma notação gráfica própria nesta versão. A verificação dos símbolos gráficos oficiais, a expansão da cadeia de custódia e o intercâmbio de modelos ficam para versões posteriores.
 
